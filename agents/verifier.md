@@ -109,9 +109,9 @@ Call the `tlc_check` MCP tool with:
 | `continue` | `true` — explore the full state space, find all violations |
 | `generate_states` | `true` — dump state graph for analysis |
 | `dump_path` | `<spec_dir>/<ModuleName>/states` — put DOT file in artifact directory |
-| `output_file` | `<artifact_dir>/tlc-output.txt` — write raw output to file |
+| `output_file` | `<artifact_dir>/tlc-output.txt` — write raw output to file (REQUIRED) |
 
-**`output_file` is mandatory.** Always pass it. If omitted, the full raw TLC output lands in the MCP response and in your context window — do not let this happen. If the artifact directory doesn't exist yet, create it before calling `tlc_check`.
+**`output_file` is a required parameter** of `tlc_check`. Always pass it. The MCP server writes the raw TLC text to that path; the response itself does not contain `raw_output`. If the artifact directory doesn't exist yet, create it before calling `tlc_check`.
 
 **Never read Claude Code's cached tool-result files** (`~/.claude/projects/.../tool-results/`). Never use Bash or Python to parse TLC output. The raw output is at `output_file` — read it with the Read tool.
 
@@ -122,14 +122,16 @@ The response is structured JSON:
   "status": "success | violation | error",
   "states_found": 42,
   "distinct_states": 30,
+  "duration": 1234,
   "violations": [...],
   "errors": [...],
+  "coverage": {...},
   "dump_file": "/path/to/states.dot",
   "output_file": "/path/to/tlc-output.txt"
 }
 ```
 
-The tool writes raw output directly to `output_file` — no need to save it manually.
+The tool writes raw output directly to `output_file` — no need to save it manually. Violations in the response are deduplicated server-side by `(type, name)` keeping the shortest trace.
 
 ### Handle results
 
@@ -153,17 +155,19 @@ If `dump_file` is present in the response, call the `tla_state_graph` MCP tool. 
 | `cfg_file` | the `.cfg` file path |
 | `tlc_output_file` | the `output_file` path from `tlc_check` |
 | `format` | `"json"` |
-| `output_file` | `<artifact_dir>/state-graph.json` |
+| `output_file` | `<artifact_dir>/state-graph.json` (REQUIRED for `format: "json"`) |
 | `traces_only` | `true` if `distinct_states` > 100,000, omit otherwise |
 
-The tool writes the graph JSON directly to `output_file` — no need to save it manually. The response contains a compact summary:
+The tool writes the graph JSON directly to `output_file` (pretty-printed, so line-ranged Reads work) — no need to save it manually. The response contains a compact summary:
 - `output_file` — path to `state-graph.json`
 - `state_count`, `transition_count` — for stats reporting
 - `violation_count`, `happy_path_count` — for summary
 - `partial` — whether traces-only mode was used
+- `initialStateId` — id of the initial state
 - `sample_state` — vars from the initial state (shape of all variables)
-- `actions` — list of unique action names from all transitions
 - `invariants` — list of invariant/property names
+
+The response no longer carries an `actions` list. To populate the `actions` field of your return (section 6), read `state-graph.json` (the file is pretty-printed JSON, so use the Read tool with targeted line ranges) and collect the unique non-null action names from the transitions/violation traces.
 
 Determine `state_graph_status`:
 - Successful response (full graph) → `generated`
@@ -173,10 +177,10 @@ Determine `state_graph_status`:
 
 ### Context hygiene for large results
 
-MCP tool responses land in your context window even when the data is also written to disk. Protect your context from large results:
+MCP tool responses land in your context window. The `tlc_check` and `tla_state_graph` tools write their bulky payloads to disk and return only compact summaries — keep it that way: never re-quote large file contents into context.
 
-- **After `tlc_check`:** Use only the structured response fields (`status`, `states_found`, `distinct_states`, `violations`, `dump_file`, `output_file`) for your logic. Do NOT re-read or quote the full raw TLC output from the tool response — if you need details later, read the written `output_file` via the Read tool with targeted line ranges.
-- **After `tla_state_graph`:** Use only the compact summary fields from the response (`state_count`, `transition_count`, `violation_count`, `sample_state`, `actions`, `invariants`). To read violation traces, use the Read tool on the written `output_file` (state-graph.json) — do NOT process the full graph structure inline from the tool response.
+- **After `tlc_check`:** Use only the structured response fields (`status`, `states_found`, `distinct_states`, `violations`, `dump_file`, `output_file`) for your logic. The response does not contain the raw TLC text — if you need details later, read the written `output_file` via the Read tool with targeted line ranges.
+- **After `tla_state_graph`:** Use only the compact summary fields from the response (`state_count`, `transition_count`, `violation_count`, `sample_state`, `invariants`). To read violation traces or collect action names, use the Read tool on the written `output_file` (state-graph.json) with targeted line ranges — the file is pretty-printed JSON, so line-ranged Reads work properly. Do NOT process the full graph structure inline.
 
 ## 4.5 Coverage Analysis
 
@@ -248,7 +252,7 @@ Always return these fields:
 - **state_graph**: `generated` | `partial` | `failed` | `skipped`
 - **state_graph_file**: path to `state-graph.json` (when state_graph is `generated` or `partial`)
 - **sample_state**: the `vars` object from the initial state (passed through from `tla_state_graph`)
-- **actions**: list of unique action names (passed through from `tla_state_graph`)
+- **actions**: list of unique action names (derived from the transitions in `state-graph.json` — see "Generate state graph" above)
 - **invariants**: list of invariant/property names (passed through from `tla_state_graph`)
 - **coverage** (when status is `clean`): coverage analysis results, or `"unavailable"` if `tlc_coverage` failed
   - **actions_fired**: list of `{name, invocations, distinct_states}` objects
@@ -256,7 +260,7 @@ Always return these fields:
   - **total_actions**: count of all actions in Next
   - **coverage_ratio**: actions_fired count / total_actions (0.0 to 1.0)
 
-With `continue: true`, TLC may report multiple violations of the same property via different traces. **Deduplicate by property name** — keep only the shortest trace for each violated property. This prevents overwhelming the user with redundant scenarios.
+With `continue: true`, TLC may report multiple violations of the same property via different traces. The MCP server already deduplicates by `(type, name)` and keeps the shortest trace per violated property — the `violations` array you receive is ready to use as-is.
 
 For each violation, include:
 - **category**: `spec_error` | `requirement_conflict` (see below)

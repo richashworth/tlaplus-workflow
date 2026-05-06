@@ -65,7 +65,9 @@ Structural definitions (`TypeOK`, `vars`, `Init`, `Next`, `Spec`) are exempt fro
 
 For each action, invariant, and liveness property, read the TLA+ logic and describe in plain language what it *actually does*. Base this solely on the TLA+ — ignore comments and definition names.
 
-For each definition, produce:
+**Back-translation is an internal reasoning step, not an output.** Do the work to ground your comparison in step 5, but do not emit a back-translation table for every definition. Only the back-translations that surface a mismatch are reported (as the `actual_behaviour` field of each mismatch entry).
+
+For each definition (internally), produce:
 - **Definition name**: the TLA+ identifier
 - **Matched requirement**: the summary requirement you believe it encodes
 - **Actual behaviour**: plain-language description of what the TLA+ logic does (guards, state updates, boolean predicates, temporal operators)
@@ -116,10 +118,21 @@ For each mismatch, produce:
 
 ## Output
 
-Return a structured result:
+Return a minimal structured result. Do not emit back-translations for definitions that aren't implicated in a coverage gap or mismatch — those are internal reasoning, not output.
+
+**When `status: pass`** (zero coverage gaps AND zero mismatches), return only:
 
 ```
-status: pass | issues
+status: pass
+summary: "All N requirements covered, no mismatches detected."
+```
+
+(Substitute the actual requirement count for N. Do not include `coverage_gaps`, `mismatches`, or per-definition back-translations.)
+
+**When `status: issues`** (any coverage gap or mismatch), return:
+
+```
+status: issues
 
 coverage_gaps:
   uncovered_requirements:
@@ -136,8 +149,7 @@ mismatches:
     discrepancy: "<how they diverge>"
 ```
 
-- `status` is `pass` only if there are zero coverage gaps AND zero mismatches.
-- `status` is `issues` if there are any coverage gaps OR any mismatches.
+Include `actual_behaviour` only for definitions that appear in the `mismatches` list — definitions that back-translated cleanly are not emitted.
 
 ## Rules
 
