@@ -280,6 +280,8 @@ For each "must eventually" property, specify:
 
 Do not add sections. Do not omit sections. Every field must have a concrete value. If something is unresolved, go back and ask before producing the summary.
 
+**Cross-phase consistency check.** Before presenting, scan the assembled summary for **internal contradictions** — places where two captured answers describe the same behaviour with conflicting rules (e.g., one phase's option text claims an action "rotates the token" while another phase's invalidation set excludes that action). The phase gates check completeness within a phase but not consistency across phases. If you find any contradiction, surface it via AskUserQuestion to resolve before writing `summary.md`.
+
 Present the summary to the user. Use AskUserQuestion:
 > "Here's the complete system summary. Ready to generate the spec?"
 
@@ -367,7 +369,7 @@ Handle results:
 
 Automatically run TLC to catch encoding errors before presenting the spec to the user. Invoke the **verifier** agent — pass the spec files and the confirmed structured summary. This is a full verifier run (same as Step 7), but the state graph is discarded. The purpose is solely to surface and fix problems before the user sees the spec.
 
-**Spec coding errors** (`spec_error`) — route back to the specifier with the violation trace and the `fix_suggestion`. Re-verify after the fix. Do this silently — the user doesn't need to see encoding bugs. Escalate to the user only after 2 failed fix attempts.
+**Spec coding errors** (`spec_error`) — route back to the specifier with the violation trace and the `fix_suggestion`. Ask the specifier to (a) fix the targeted definition AND (b) inspect any structurally analogous definitions for the same defect (e.g., if `Join` was missing a `host # NoHost` guard, check every other action that lets a user enter the session). The specifier should report which other definitions it inspected and whether it changed them. Re-verify after the fix. Do this silently — the user doesn't need to see encoding bugs. Escalate to the user only after 2 failed fix attempts.
 
 **Requirement conflicts** (`requirement_conflict`) — these are design issues the user must resolve. Present each conflict with:
 - The rule that was broken
@@ -407,7 +409,7 @@ This step runs TLC, generates the state graph, and presents results narratively.
 
 **Step 7.2: Handle verifier results by category.** The verifier classifies each violation as either a `spec_error` or a `requirement_conflict`:
 
-**Spec coding errors** (`spec_error`) — the TLA+ code doesn't correctly encode the user's requirements. These are bugs in the spec, not in the design. Route back to the specifier agent with the violation trace and the `fix_suggestion`. Re-verify after the fix. Escalate to the user only after 2 failed fix attempts ("I've tried to fix this twice but the issue persists — here's what's going wrong: [details]").
+**Spec coding errors** (`spec_error`) — the TLA+ code doesn't correctly encode the user's requirements. These are bugs in the spec, not in the design. Route back to the specifier agent with the violation trace and the `fix_suggestion`. Ask the specifier to (a) fix the targeted definition AND (b) inspect any structurally analogous definitions for the same defect, and to report which other definitions it inspected and whether it changed them. Re-verify after the fix. Escalate to the user only after 2 failed fix attempts ("I've tried to fix this twice but the issue persists — here's what's going wrong: [details]").
 
 **Requirement conflicts** (`requirement_conflict`) — two or more stated requirements are mutually unsatisfiable. These are design decisions that only the user can resolve. For each conflict, present:
 - The rule that was broken

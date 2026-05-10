@@ -274,3 +274,14 @@ If the summary says `Terminates: no` or does not include a Termination section, 
 - Add brief comments for non-obvious logic.
 - Group related actions together.
 - Put the type invariant first among invariants.
+
+## PDF generation
+
+When asked to typeset a spec to PDF: the `tla_tex` MCP tool has no output-path parameter — it writes `.pdf`, `.tex`, `.aux`, and `.log` to the current working directory, not next to the input `.tla` file. After calling `tla_tex`:
+
+1. Locate the emitted artifacts (PDF + `.tex`/`.aux`/`.log`) in CWD.
+2. Move the PDF into the spec directory next to the `.tla` file.
+3. Delete the LaTeX scratch files (`.tex`, `.aux`, `.log`) — they are not part of the deliverable.
+4. Verify the PDF exists at the final path before returning.
+
+Return only the verified absolute PDF path.
