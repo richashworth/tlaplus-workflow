@@ -136,5 +136,4 @@ hooks/
 
 .mcp.json                      # MCP server configuration (tlaplus-mcp)
 .claude-plugin/plugin.json     # Plugin manifest (name, description, author)
-.claude/settings.json          # Pre-configured permissions
 ```

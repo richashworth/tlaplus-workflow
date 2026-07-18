@@ -2,7 +2,8 @@
 # Post-write hook: run SANY syntax check on .tla files.
 # Uses the tla2tools.jar managed by the tlaplus-mcp server.
 
-FILE_PATH="${CLAUDE_FILE_PATH:-}"
+INPUT=$(cat)
+FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
 [[ "$FILE_PATH" == *.tla ]] || exit 0
 
 # Check Java is available
