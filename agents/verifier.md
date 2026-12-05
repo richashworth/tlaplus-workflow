@@ -197,6 +197,8 @@ Call the `tlc_coverage` MCP tool with:
 | `tla_file` | path to the `.tla` file |
 | `cfg_file` | path to the `.cfg` file |
 
+Each entry in the tool's `coverage` list has `action`, `kind` (`init` or `action`), `line`, `count` (states generated) and `distinct_states`. Skip `init` entries. `invocations` is `count`, and an action never fired only if `count` is 0 (it may fire and find no new states). Entries sharing an `action` name are separate disjuncts, so tell them apart by `line`.
+
 From the coverage results, build the `coverage` object for the return format (section 6): `actions_fired` as `{name, invocations, distinct_states}` objects, `actions_never_fired` as a name list, `total_actions`, and `coverage_ratio`.
 
 Do not diagnose why actions never fired — just report which ones. If `tlc_coverage` fails, set `coverage` to `"unavailable"` and proceed — coverage is informational, not blocking.
