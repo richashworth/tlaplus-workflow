@@ -24,7 +24,7 @@ if [[ -n "$TLC_JAR_PATH" && -n "$TLC_JAR_SHA256" ]]; then
 fi
 
 if [[ ! -f "$JAR" ]]; then
-  echo "SANY syntax check skipped: $JAR not found. See the plugin README for how to get tla2tools.jar v$VERSION." >&2
+  echo "SANY syntax check skipped: $JAR not found. Run /tlaplus-workflow:setup, or see the plugin README." >&2
   exit 0
 fi
 
