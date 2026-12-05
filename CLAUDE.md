@@ -20,6 +20,19 @@ The jar version and SHA-256 are written in three places, which must change toget
 
 ## Development
 
-The MCP server lives in a sibling repo (`tlaplus-mcp`). To use a local build during development, point `.mcp.local.json` at the built `dist/index.js`.
+The MCP server lives in a sibling repo (`tlaplus-mcp`). To run Claude Code against a local server build, create `.mcp.local.json` (gitignored) in `tlaplus-workflow` pointing at the built `tlaplus-mcp/dist/index.js`:
+
+```json
+{ "mcpServers": { "tlaplus": { "command": "node", "args": ["/absolute/path/to/tlaplus-mcp/dist/index.js"] } } }
+```
+
+Claude Code doesn't read that file by itself. Pass it explicitly:
+
+```bash
+claude --plugin-dir /path/to/tlaplus-workflow \
+  --strict-mcp-config --mcp-config /path/to/tlaplus-workflow/.mcp.local.json
+```
+
+`--strict-mcp-config` skips every other MCP server, including the plugin's own npm one.
 
 Runtime instructions (what agents can/cannot do, tool usage rules, critical path) live in the skill and agent prompts — not here. Edit those files directly when changing runtime behavior.

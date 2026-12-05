@@ -125,7 +125,7 @@ The response is structured JSON:
   "duration": 1234,
   "violations": [...],
   "errors": [...],
-  "coverage": {...},
+  "coverage": [...],
   "dump_file": "/path/to/states.dot",
   "output_file": "/path/to/tlc-output.txt"
 }

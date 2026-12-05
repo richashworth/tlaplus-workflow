@@ -6,14 +6,16 @@ A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) plugin for forma
 
 Install the plugin once — it's then available in every project you open with Claude Code.
 
-```
-git clone https://github.com/richashworth/tlaplus-workflow ~/.claude/plugins/tlaplus-workflow
-```
-
 On Claude Code 2.1.275 or later, this one line installs it:
 
 ```
 /plugin install tlaplus-workflow --marketplace richashworth/tlaplus-workflow
+```
+
+Or clone it into your skills directory, and update it with `git pull`:
+
+```
+git clone https://github.com/richashworth/tlaplus-workflow ~/.claude/skills/tlaplus-workflow
 ```
 
 The [tlaplus-mcp](https://github.com/richashworth/tlaplus-mcp) MCP server is installed automatically via npx when the plugin is used. It runs TLC and SANY using `tla2tools.jar`, which you set up once with `/tlaplus-workflow:setup` (see [Prerequisites](#prerequisites)).
