@@ -133,6 +133,10 @@ The response is structured JSON:
 
 The tool writes raw output directly to `output_file` — no need to save it manually. Violations in the response are deduplicated server-side by `(type, name)` keeping the shortest trace.
 
+### Setup and access errors
+
+If a tool reports that `tla2tools.jar` is missing or fails its checksum, or that a path is outside the allowed roots, stop and relay the message to the user. Do not download the jar, copy files or change environment variables to get around it.
+
 ### Handle results
 
 - **`"success"`** — TLC explored the full state space with no violations.

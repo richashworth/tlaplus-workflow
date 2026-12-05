@@ -560,6 +560,7 @@ Options:
 - **Stop after spec creation.** Always pause at Step 6 to let the user choose their next step. Don't auto-advance.
 - **Do stop for violations.** When TLC finds bugs, present via AskUserQuestion and get user input before fixing.
 - **Domain knowledge lives in agents.** You handle sequencing and user interaction. The specifier knows TLA+, the verifier knows TLC.
+- **Relay setup and access errors.** If a TLA+ tool or agent reports a missing or mismatched `tla2tools.jar`, or a path outside the allowed roots, tell the user what it said and stop. Never download the jar or work around the restriction.
 - **Never use Bash for TLA+ toolchain work.** Do not run TLC, SANY, Java, or Python to parse TLC output. Do not read cached MCP tool result files. All TLA+ toolchain interaction is handled by agents calling MCP tools — the verifier returns everything you need.
 
 ## Interview Principles
