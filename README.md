@@ -10,6 +10,12 @@ Install the plugin once — it's then available in every project you open with C
 git clone https://github.com/richashworth/tlaplus-workflow ~/.claude/plugins/tlaplus-workflow
 ```
 
+On Claude Code 2.1.275 or later, this one line installs it:
+
+```
+/plugin install tlaplus-workflow --marketplace richashworth/tlaplus-workflow
+```
+
 The [tlaplus-mcp](https://github.com/richashworth/tlaplus-mcp) MCP server is installed automatically via npx when the plugin is used. It runs TLC and SANY using `tla2tools.jar`, which you set up once with `/tlaplus-workflow:setup` (see [Prerequisites](#prerequisites)).
 
 ## Usage in an existing project
@@ -117,7 +123,7 @@ For interactive state-space exploration, load the spec in [Spectacle](https://gi
 - **Node.js 22.12+** — runs the tlaplus-mcp MCP server
 - **`tla2tools.jar` v1.7.4** — run `/tlaplus-workflow:setup`, or download it yourself from the [official release](https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar) and save it as `~/.tlaplus-mcp/lib/tla2tools-1.7.4.jar`. Nothing downloads it unless you run setup, and its SHA-256 is checked before use. If an earlier version already saved it there, you're set
 
-The [tlaplus-mcp](https://github.com/richashworth/tlaplus-mcp) MCP server is installed via npx from npm on first use. It only reads and writes files under the directory Claude Code was started in, unless `TLAPLUS_MCP_ROOTS` says otherwise.
+The [tlaplus-mcp](https://github.com/richashworth/tlaplus-mcp) MCP server is installed via npx from npm on first use. It only reads and writes files under the directory Claude Code was started in, unless `TLAPLUS_MCP_ROOTS` says otherwise, so specs elsewhere are refused.
 
 ## File Structure
 

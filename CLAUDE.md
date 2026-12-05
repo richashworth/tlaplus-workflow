@@ -9,8 +9,14 @@ skills/tlaplus-workflow/SKILL.md   # Orchestrator — owns all user interaction
 agents/*.md                        # Five specialist agents (extractor, specifier, reviewer, verifier, test-gen)
 hooks/check-tla-syntax.sh          # Post-write hook — runs SANY on .tla files
 hooks/hooks.json                   # Hook registration (Write/Edit on .tla)
+commands/setup.md                  # /tlaplus-workflow:setup (user-invoked only)
+scripts/setup-tla2tools.sh         # Downloads and verifies tla2tools.jar
 .mcp.json                          # MCP server config (tlaplus-mcp)
 ```
+
+## tla2tools.jar
+
+The jar version and SHA-256 are written in three places, which must change together: `src/lib/java.ts` in `tlaplus-mcp`, `hooks/check-tla-syntax.sh` and `scripts/setup-tla2tools.sh`. Only the setup script downloads, and only when the user runs it.
 
 ## Development
 
