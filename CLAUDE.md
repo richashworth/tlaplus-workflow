@@ -18,6 +18,16 @@ scripts/setup-tla2tools.sh         # Downloads and verifies tla2tools.jar
 
 The jar version and SHA-256 are written in three places, which must change together: `src/lib/java.ts` in `tlaplus-mcp`, `hooks/check-tla-syntax.sh` and `scripts/setup-tla2tools.sh`. Only the setup script downloads, and only when the user runs it.
 
+## Tests
+
+```bash
+tests/run.sh
+```
+
+Plain bash tests (no framework) for the hook and the setup script, with `java`, `curl` and `shasum` stubbed, plus checks that the jar version and checksum agree across this repo and `tlaplus-mcp`, and that every tool or parameter name in the prompts exists in the server. The last two need a sibling `tlaplus-mcp` checkout (`MCP_DIR`) built with `npm run build`; they skip without it. CI (`.github/workflows/tests.yml`) builds the server and requires them.
+
+The hook reports SANY errors by exiting 2 with the text on stderr, because that is the only way Claude Code shows a PostToolUse hook's output to the model.
+
 ## Development
 
 The MCP server lives in a sibling repo (`tlaplus-mcp`). To run Claude Code against a local server build, create `.mcp.local.json` (gitignored) in `tlaplus-workflow` pointing at the built `tlaplus-mcp/dist/index.js`:
