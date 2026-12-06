@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 # Post-write hook: run SANY syntax check on .tla files.
 # Uses the same tla2tools.jar as the tlaplus-mcp server.
+#
+# Claude only sees a PostToolUse hook's output when it exits 2 with the text on
+# stderr. SANY exits 255 on a parse error but 0 on a semantic error (it prints
+# "*** Errors: n" on stdout), so errors are detected from SANY's output.
 
 INPUT=$(cat)
-FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
+if ! command -v jq &>/dev/null; then
+  echo "SANY syntax check skipped: jq not found on PATH" >&2
+  exit 0
+fi
+FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
 [[ "$FILE_PATH" == *.tla ]] || exit 0
 
 # Check Java is available
@@ -38,4 +46,10 @@ if [[ "$ACTUAL" != "$EXPECTED" ]]; then
   exit 0
 fi
 
-java -cp "$JAR" tla2sany.SANY "$FILE_PATH" 2>&1
+SANY_OUT="$(java -cp "$JAR" tla2sany.SANY "$FILE_PATH" 2>&1)"
+SANY_CODE=$?
+if [[ $SANY_CODE -ne 0 ]] || grep -qE '\*\*\*Parse Error|Semantic errors:|\*\*\* Errors:|Fatal errors while parsing' <<<"$SANY_OUT"; then
+  echo "SANY found errors in $FILE_PATH:" >&2
+  echo "$SANY_OUT" >&2
+  exit 2
+fi
