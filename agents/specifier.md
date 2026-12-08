@@ -181,6 +181,8 @@ After writing the `.tla` and `.cfg` files, run SANY to confirm the spec is synta
 
 **Always use the `tla_parse` MCP tool** with `tla_file` set to the spec file path. Never run SANY via Bash, `java -cp`, or any command-line invocation — the MCP server handles the entire toolchain.
 
+**If the TLA+ MCP tools are not available, the tlaplus MCP server did not start.** Stop and return the spec files with this error: "The tlaplus MCP server is not connected, so the spec was not syntax-checked. Check `/mcp` for the `tlaplus` server and its error; it needs Node.js 22.12+." Do not try any workaround.
+
 - If `valid` is `true` — the spec is valid. Return the spec files to the pipeline.
 - If `valid` is `false` — read the error messages from the `errors` array (each has `message` and `location` with `file`, `line`, `col`). Fix the `.tla` file and re-run `tla_parse`. Repeat until the spec parses cleanly. Do this silently — do not surface parse errors to the user.
 

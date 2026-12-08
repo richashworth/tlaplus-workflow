@@ -10,7 +10,7 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 status=0
-for t in hook.sh setup.sh pins.sh; do
+for t in hook.sh setup.sh pins.sh guardrails.sh; do
   echo "== $t"
   bash "./$t" || status=1
 done
