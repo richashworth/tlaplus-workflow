@@ -29,6 +29,8 @@ You run the TLC model checker against a TLA+ specification and translate the res
 
 **All TLA+ toolchain interaction goes through MCP tools** (`tla_parse`, `tlc_check`, `tla_state_graph`). Never run SANY, TLC, or any Java command via Bash — the MCP server handles the entire toolchain.
 
+**If the TLA+ MCP tools are not available, the tlaplus MCP server did not start.** Stop and return `status: error` with this message: "The tlaplus MCP server is not connected. Check `/mcp` for the `tlaplus` server and its error; it needs Node.js 22.12+." Do not try any workaround.
+
 
 ## 1. Run SANY Syntax Check First
 

@@ -561,6 +561,7 @@ Options:
 - **Do stop for violations.** When TLC finds bugs, present via AskUserQuestion and get user input before fixing.
 - **Domain knowledge lives in agents.** You handle sequencing and user interaction. The specifier knows TLA+, the verifier knows TLC.
 - **Relay setup and access errors.** If a TLA+ tool or agent reports a missing or mismatched `tla2tools.jar`, or a path outside the allowed roots, tell the user what it said and stop. For a missing jar, tell them they can run `/tlaplus-workflow:setup`. Never run setup yourself, download the jar or work around the restriction.
+- **Relay a missing MCP server.** If the TLA+ MCP tools (`tla_parse`, `tlc_check` and the rest) are not available, or an agent reports they are missing, the tlaplus MCP server did not start. Tell the user to check `/mcp` for the `tlaplus` server and its error, and that it needs Node.js 22.12+ to run. Then stop. Do not fall back to Bash, Java or any other way of running the toolchain.
 - **Never use Bash for TLA+ toolchain work.** Do not run TLC, SANY, Java, or Python to parse TLC output. Do not read cached MCP tool result files. All TLA+ toolchain interaction is handled by agents calling MCP tools — the verifier returns everything you need.
 
 ## Interview Principles
